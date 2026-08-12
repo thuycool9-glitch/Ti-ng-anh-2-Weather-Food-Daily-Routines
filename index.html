@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>English Adventure – Starters Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF7E8;
+    --sky:#5FC3F7;
+    --sky-deep:#2E9BDE;
+    --sun:#FFC93C;
+    --coral:#FF6F5E;
+    --mint:#3FCF9E;
+    --grape:#9B6BE0;
+    --ink:#2C2145;
+    --ink-soft:#5B4E77;
+    --white:#FFFFFF;
+    --card-radius:26px;
+    --btn-radius:18px;
+    --shadow-soft:0 8px 0 rgba(44,33,69,0.12), 0 14px 30px rgba(44,33,69,0.10);
+    --font-display:'Baloo 2', ui-rounded, 'Segoe UI Rounded', system-ui, sans-serif;
+    --font-body:'Nunito', ui-rounded, system-ui, sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:var(--font-body);
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,255,255,0.55), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(255,255,255,0.35), transparent 40%),
+      linear-gradient(180deg, var(--sky) 0%, var(--sky-deep) 100%);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  .screen{
+    min-height:100vh;
+    width:100%;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:24px 16px 40px;
+    position:relative;
+  }
+  .screen.active{display:flex;}
+
+  /* ---------- Decorative clouds ---------- */
+  .cloud{position:absolute; opacity:0.9; filter:drop-shadow(0 6px 0 rgba(0,0,0,0.03)); pointer-events:none; user-select:none;}
+  .cloud svg{display:block;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:1.05rem;
+    border:none;
+    border-radius:var(--btn-radius);
+    padding:16px 28px;
+    cursor:pointer;
+    color:var(--white);
+    background:var(--coral);
+    box-shadow:0 6px 0 rgba(0,0,0,0.15);
+    transition:transform .08s ease, box-shadow .08s ease;
+    touch-action:manipulation;
+  }
+  .btn:active{transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,0.15);}
+  .btn.primary{background:var(--coral);}
+  .btn.secondary{background:var(--grape);}
+  .btn.mint{background:var(--mint);}
+  .btn.sun{background:var(--sun); color:var(--ink);}
+  .btn.ghost{background:rgba(255,255,255,0.85); color:var(--ink);}
+  .btn:disabled{opacity:.5; cursor:not-allowed;}
+  .btn-row{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:10px;}
+
+  /* ---------- Start Screen ---------- */
+  #screen-start .title-wrap{text-align:center; margin-bottom:10px;}
+  .game-title{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:clamp(2.2rem, 7vw, 3.6rem);
+    color:var(--white);
+    text-shadow:0 4px 0 rgba(44,33,69,0.25);
+    margin:0;
+    letter-spacing:0.5px;
+  }
+  .game-subtitle{
+    font-family:var(--font-display);
+    font-weight:600;
+    color:var(--ink);
+    background:var(--white);
+    display:inline-block;
+    padding:8px 20px;
+    border-radius:999px;
+    margin-top:14px;
+    box-shadow:var(--shadow-soft);
+    font-size:1rem;
+  }
+  .mascot{
+    font-size:clamp(5rem, 18vw, 8rem);
+    margin:22px 0;
+    animation:bob 2.4s ease-in-out infinite;
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,0.15));
+  }
+  @keyframes bob{
+    0%,100%{transform:translateY(0) rotate(-2deg);}
+    50%{transform:translateY(-14px) rotate(2deg);}
+  }
+  .start-panel{
+    background:rgba(255,255,255,0.9);
+    border-radius:var(--card-radius);
+    padding:22px 24px 26px;
+    box-shadow:var(--shadow-soft);
+    max-width:420px;
+    width:100%;
+    text-align:center;
+  }
+  .howto-box{
+    display:none;
+    text-align:left;
+    background:var(--cream);
+    border-radius:16px;
+    padding:16px 18px;
+    margin-top:16px;
+    font-size:0.95rem;
+    line-height:1.5;
+  }
+  .howto-box.show{display:block;}
+  .howto-box ul{margin:6px 0 0; padding-left:20px;}
+
+  /* ---------- Map Screen ---------- */
+  .map-title{
+    font-family:var(--font-display);
+    color:var(--white);
+    font-weight:800;
+    font-size:clamp(1.6rem,5vw,2.2rem);
+    text-shadow:0 3px 0 rgba(44,33,69,0.25);
+    margin-bottom:6px;
+    text-align:center;
+  }
+  .map-sub{color:rgba(255,255,255,0.9); font-weight:700; margin-bottom:22px; text-align:center;}
+  .path-wrap{
+    position:relative;
+    width:100%;
+    max-width:480px;
+    display:flex;
+    flex-direction:column;
+    gap:26px;
+    align-items:center;
+  }
+  .path-wrap::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:40px;
+    bottom:40px;
+    width:8px;
+    background:repeating-linear-gradient(180deg, rgba(255,255,255,0.9) 0 12px, transparent 12px 24px);
+    transform:translateX(-50%);
+    border-radius:8px;
+    z-index:0;
+  }
+  .world-card{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:380px;
+    background:var(--white);
+    border-radius:24px;
+    padding:18px 20px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    box-shadow:var(--shadow-soft);
+    cursor:pointer;
+    border:4px solid transparent;
+    transition:transform .12s ease;
+  }
+  .world-card:active{transform:scale(0.97);}
+  .world-card.locked{opacity:0.6; cursor:not-allowed; filter:grayscale(0.35);}
+  .world-card .w-icon{font-size:2.6rem; flex-shrink:0;}
+  .world-card .w-info{flex:1; text-align:left;}
+  .world-card .w-name{font-family:var(--font-display); font-weight:700; font-size:1.15rem; margin:0;}
+  .world-card .w-desc{font-size:0.85rem; color:var(--ink-soft); margin:2px 0 0;}
+  .world-card .w-status{font-size:1.4rem;}
+  .world-card.weather{border-color:var(--sky-deep);}
+  .world-card.food{border-color:var(--coral);}
+  .world-card.routine{border-color:var(--grape);}
+  .badge-row{display:flex; gap:10px; margin-top:24px; flex-wrap:wrap; justify-content:center;}
+  .badge-chip{
+    background:rgba(255,255,255,0.85);
+    border-radius:999px;
+    padding:6px 14px;
+    font-size:0.8rem;
+    font-weight:700;
+    color:var(--ink);
+  }
+
+  /* ---------- Game Screen ---------- */
+  #screen-game{justify-content:flex-start; padding-top:14px;}
+  .hud{
+    width:100%;
+    max-width:520px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:10px;
+    flex-wrap:wrap;
+  }
+  .hud-pill{
+    background:rgba(255,255,255,0.92);
+    border-radius:999px;
+    padding:8px 14px;
+    font-weight:800;
+    font-family:var(--font-display);
+    font-size:0.95rem;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    box-shadow:0 3px 0 rgba(0,0,0,0.08);
+  }
+  .progress-track{
+    width:100%;
+    max-width:520px;
+    height:14px;
+    background:rgba(255,255,255,0.5);
+    border-radius:999px;
+    overflow:hidden;
+    margin-bottom:16px;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--sun);
+    border-radius:999px;
+    transition:width .3s ease;
+    width:0%;
+  }
+  .combo-banner{
+    font-family:var(--font-display);
+    font-weight:800;
+    color:var(--white);
+    background:var(--coral);
+    padding:6px 16px;
+    border-radius:999px;
+    margin-bottom:10px;
+    opacity:0;
+    transform:scale(0.8);
+    transition:all .25s ease;
+  }
+  .combo-banner.show{opacity:1; transform:scale(1);}
+
+  .qcard{
+    background:var(--white);
+    border-radius:var(--card-radius);
+    padding:24px 22px 26px;
+    max-width:520px;
+    width:100%;
+    box-shadow:var(--shadow-soft);
+    text-align:center;
+    animation:cardIn .35s ease;
+  }
+  @keyframes cardIn{
+    from{opacity:0; transform:translateY(16px) scale(0.97);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  .q-emoji{font-size:4.2rem; margin-bottom:6px; line-height:1;}
+  .q-type-label{
+    font-size:0.72rem;
+    font-weight:800;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .q-prompt{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:1.25rem;
+    line-height:1.35;
+    margin:4px 0 18px;
+  }
+  .options-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media (max-width:420px){.options-grid{grid-template-columns:1fr;}}
+  .opt-btn{
+    font-family:var(--font-body);
+    font-weight:800;
+    font-size:1.02rem;
+    padding:16px 10px;
+    border-radius:16px;
+    border:3px solid #EDE7FA;
+    background:var(--cream);
+    color:var(--ink);
+    cursor:pointer;
+    transition:transform .08s ease, background .15s ease, border-color .15s ease;
+  }
+  .opt-btn:active{transform:scale(0.96);}
+  .opt-btn.correct{background:var(--mint); border-color:var(--mint); color:var(--white);}
+  .opt-btn.wrong{background:var(--coral); border-color:var(--coral); color:var(--white);}
+  .opt-btn:disabled{cursor:default;}
+
+  .tile-row{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:14px 0;}
+  .letter-tile, .word-tile{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:1.1rem;
+    background:var(--sky);
+    color:var(--white);
+    border:none;
+    border-radius:12px;
+    padding:12px 14px;
+    cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,0.12);
+  }
+  .letter-tile:active, .word-tile:active{transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,0.12);}
+  .letter-tile.used, .word-tile.used{opacity:0.25; pointer-events:none;}
+  .answer-slot{
+    min-height:56px;
+    border:3px dashed #D9CFF2;
+    border-radius:14px;
+    background:var(--cream);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:8px;
+    margin-bottom:14px;
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:1.15rem;
+  }
+  .answer-slot .slot-item{
+    background:var(--white);
+    border-radius:8px;
+    padding:6px 10px;
+    box-shadow:0 2px 0 rgba(0,0,0,0.08);
+  }
+  .order-list{display:flex; flex-direction:column; gap:8px; margin:14px 0;}
+  .order-item{
+    display:flex; align-items:center; gap:10px;
+    background:var(--cream);
+    border:3px solid #EDE7FA;
+    border-radius:14px;
+    padding:10px 14px;
+    font-weight:800;
+    cursor:pointer;
+    text-align:left;
+  }
+  .order-item .num{
+    background:var(--grape);
+    color:var(--white);
+    border-radius:50%;
+    width:26px; height:26px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.85rem;
+    flex-shrink:0;
+  }
+  .order-item.placed{opacity:0.35; pointer-events:none;}
+
+  .feedback-box{
+    margin-top:16px;
+    border-radius:16px;
+    padding:14px 16px;
+    font-weight:700;
+    display:none;
+  }
+  .feedback-box.show{display:block; animation:cardIn .3s ease;}
+  .feedback-box.good{background:#E1F9EF; color:#127A54;}
+  .feedback-box.bad{background:#FFE7E4; color:#B3392C;}
+  .feedback-title{font-family:var(--font-display); font-size:1.15rem; margin-bottom:4px;}
+  .feedback-explain{font-weight:600; font-size:0.92rem;}
+
+  .qcard.shake{animation:shake .4s ease;}
+  @keyframes shake{
+    10%,90%{transform:translateX(-4px);}
+    20%,80%{transform:translateX(6px);}
+    30%,50%,70%{transform:translateX(-8px);}
+    40%,60%{transform:translateX(8px);}
+  }
+
+  /* ---------- Overlays ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(44,33,69,0.55);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    padding:20px;
+  }
+  .overlay.show{display:flex;}
+  .overlay-card{
+    background:var(--white);
+    border-radius:28px;
+    padding:34px 28px;
+    max-width:400px;
+    width:100%;
+    text-align:center;
+    box-shadow:0 20px 50px rgba(0,0,0,0.3);
+    animation:popIn .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popIn{
+    from{opacity:0; transform:scale(0.7);}
+    to{opacity:1; transform:scale(1);}
+  }
+  .overlay-emoji{font-size:3.6rem; margin-bottom:8px;}
+  .overlay-title{font-family:var(--font-display); font-weight:800; font-size:1.5rem; margin:0 0 8px;}
+  .overlay-text{color:var(--ink-soft); font-weight:700; margin-bottom:18px;}
+
+  /* ---------- Summary Screen ---------- */
+  .summary-card{
+    background:var(--white);
+    border-radius:var(--card-radius);
+    padding:28px 24px;
+    max-width:440px;
+    width:100%;
+    text-align:center;
+    box-shadow:var(--shadow-soft);
+  }
+  .summary-stars{font-size:2.2rem; letter-spacing:4px; margin:10px 0;}
+  .stat-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin:18px 0;
+  }
+  .stat-box{
+    background:var(--cream);
+    border-radius:14px;
+    padding:12px 8px;
+  }
+  .stat-box .val{font-family:var(--font-display); font-weight:800; font-size:1.3rem;}
+  .stat-box .lbl{font-size:0.78rem; color:var(--ink-soft); font-weight:700;}
+  .rank-banner{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:1.2rem;
+    padding:12px;
+    border-radius:14px;
+    margin:10px 0 6px;
+    background:var(--sun);
+  }
+  .badges-earned{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:14px 0;}
+
+  .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0);}
+  footer.credit{color:rgba(255,255,255,0.75); font-size:0.75rem; margin-top:20px; text-align:center;}
+</style>
+</head>
+<body>
+
+<!-- ============ START SCREEN ============ -->
+<div id="screen-start" class="screen active">
+  <div class="title-wrap">
+    <h1 class="game-title">🌈 English Adventure</h1>
+    <div class="game-subtitle">Weather • Food • Daily Routines</div>
+  </div>
+  <div class="mascot">🧒</div>
+  <div class="start-panel">
+    <div class="btn-row" style="flex-direction:column;">
+      <button class="btn primary" id="btn-start" style="width:100%;">▶️ START GAME</button>
+      <button class="btn secondary" id="btn-howto" style="width:100%;">📚 HOW TO PLAY</button>
+      <button class="btn ghost" id="btn-sound" style="width:100%;">🔊 SOUND: ON</button>
+    </div>
+    <div class="howto-box" id="howto-box">
+      <strong>How to play:</strong>
+      <ul>
+        <li>Travel through 3 lands: Weather, Food, and Daily Routines.</li>
+        <li>Answer each question to earn ⭐ stars.</li>
+        <li>Answer 3 in a row correctly for a 🔥 combo bonus!</li>
+        <li>You have ❤️❤️❤️ 3 lives — don't worry, wrong answers just show you the right one.</li>
+        <li>Finish a land to unlock the next one and earn a badge!</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="credit">Cambridge YLE Starters practice</footer>
+</div>
+
+<!-- ============ MAP SCREEN ============ -->
+<div id="screen-map" class="screen">
+  <h2 class="map-title">🗺️ Choose Your Land</h2>
+  <div class="map-sub">Complete each land to unlock the next!</div>
+  <div class="path-wrap">
+    <div class="world-card weather" id="card-weather" data-world="weather">
+      <div class="w-icon">☁️</div>
+      <div class="w-info">
+        <p class="w-name">Weather Land</p>
+        <p class="w-desc">9 weather words</p>
+      </div>
+      <div class="w-status" id="status-weather">🔓</div>
+    </div>
+    <div class="world-card food locked" id="card-food" data-world="food">
+      <div class="w-icon">🍕</div>
+      <div class="w-info">
+        <p class="w-name">Food Land</p>
+        <p class="w-desc">16 food words</p>
+      </div>
+      <div class="w-status" id="status-food">🔒</div>
+    </div>
+    <div class="world-card routine locked" id="card-routine" data-world="routine">
+      <div class="w-icon">🌞</div>
+      <div class="w-info">
+        <p class="w-name">Daily Routine Land</p>
+        <p class="w-desc">11 daily phrases</p>
+      </div>
+      <div class="w-status" id="status-routine">🔒</div>
+    </div>
+  </div>
+  <div class="badge-row" id="badge-row"></div>
+</div>
+
+<!-- ============ GAME SCREEN ============ -->
+<div id="screen-game" class="screen">
+  <div class="hud">
+    <div class="hud-pill" id="hud-progress">Question 1 / 18</div>
+    <div class="hud-pill" id="hud-score">⭐ 0</div>
+    <div class="hud-pill" id="hud-lives">❤️❤️❤️</div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="combo-banner" id="combo-banner">🔥 COMBO!</div>
+
+  <div class="qcard" id="qcard">
+    <div class="q-type-label" id="q-type-label">MULTIPLE CHOICE</div>
+    <div class="q-emoji" id="q-emoji" style="display:none;"></div>
+    <div class="q-prompt" id="q-prompt">Question text here</div>
+
+    <div id="q-body"><!-- dynamic question content injected here --></div>
+
+    <div class="feedback-box" id="feedback-box">
+      <div class="feedback-title" id="feedback-title">CORRECT! 🎉</div>
+      <div class="feedback-explain" id="feedback-explain"></div>
+    </div>
+
+    <div class="btn-row" id="q-actions" style="margin-top:16px;"></div>
+  </div>
+</div>
+
+<!-- ============ SUMMARY SCREEN ============ -->
+<div id="screen-summary" class="screen">
+  <div class="summary-card">
+    <div class="overlay-emoji">🎉</div>
+    <h2 class="overlay-title">CONGRATULATIONS!</h2>
+    <div class="summary-stars" id="summary-stars">⭐⭐⭐⭐⭐</div>
+    <div class="rank-banner" id="rank-banner">🏆 ENGLISH SUPER STAR!</div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="val" id="sum-score">0</div><div class="lbl">⭐ TOTAL SCORE</div></div>
+      <div class="stat-box"><div class="val" id="sum-accuracy">0%</div><div class="lbl">🎯 ACCURACY</div></div>
+      <div class="stat-box"><div class="val" id="sum-correct">0</div><div class="lbl">✅ CORRECT</div></div>
+      <div class="stat-box"><div class="val" id="sum-wrong">0</div><div class="lbl">❌ WRONG</div></div>
+      <div class="stat-box"><div class="val" id="sum-combo">0</div><div class="lbl">🔥 BEST COMBO</div></div>
+      <div class="stat-box"><div class="val" id="sum-badges">0</div><div class="lbl">🏅 BADGES</div></div>
+    </div>
+    <div class="badges-earned" id="summary-badge-row"></div>
+    <div class="btn-row">
+      <button class="btn primary" id="btn-play-again">🔄 PLAY AGAIN</button>
+      <button class="btn secondary" id="btn-back-map">🗺️ BACK TO MAP</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ OVERLAYS ============ -->
+<div class="overlay" id="overlay-worldcomplete">
+  <div class="overlay-card">
+    <div class="overlay-emoji" id="wc-emoji">🌟</div>
+    <h3 class="overlay-title" id="wc-title">WORLD COMPLETE!</h3>
+    <p class="overlay-text" id="wc-text">Food Land Unlocked! 🔓</p>
+    <button class="btn mint" id="btn-wc-continue">CONTINUE ➡️</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay-nolives">
+  <div class="overlay-card">
+    <div class="overlay-emoji">😢</div>
+    <h3 class="overlay-title">Oh no!</h3>
+    <p class="overlay-text">Let's try again!</p>
+    <button class="btn primary" id="btn-tryagain">🔄 TRY AGAIN</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* =========================================================
+   AUDIO — simple Web Audio beeps, no external files
+   ========================================================= */
+let audioCtx = null;
+function getCtx(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e){ audioCtx = null; }
+  }
+  return audioCtx;
+}
+function playTone(freq, dur, type){
+  if(!state.soundOn) return;
+  const ctx = getCtx();
+  if(!ctx) return;
+  try{
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + dur);
+  }catch(e){}
+}
+function sfxClick(){ playTone(520, 0.08, 'square'); }
+function sfxCorrect(){ playTone(660,0.12,'sine'); setTimeout(()=>playTone(880,0.16,'sine'),110); }
+function sfxWrong(){ playTone(220,0.22,'sawtooth'); }
+function sfxLevelUp(){ playTone(523,0.12,'sine'); setTimeout(()=>playTone(659,0.12,'sine'),120); setTimeout(()=>playTone(784,0.22,'sine'),240); }
+function sfxGameComplete(){ playTone(523,0.14,'sine'); setTimeout(()=>playTone(659,0.14,'sine'),140); setTimeout(()=>playTone(784,0.14,'sine'),280); setTimeout(()=>playTone(1046,0.3,'sine'),420); }
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+/* =========================================================
+   QUESTION DATA — sourced from Starters_Vocabulary_Worksheet.docx
+   Verified against the worksheet's Answer Key.
+   ========================================================= */
+const weatherQuestions = [
+  {type:'picture', category:'weather', emoji:'☀️', prompt:"The sun is shining and the sky is blue. What's the weather like?", answer:'sunny', options:['sunny','cloudy','rainy','windy'], explanation:"When the sun shines and the sky is blue, it's sunny! ☀️"},
+  {type:'picture', category:'weather', emoji:'🌧️', prompt:"Water is falling from the sky. What's the weather like?", answer:'rainy', options:['rainy','snowy','sunny','foggy'], explanation:"Water falling from the sky means it's rainy! 🌧️"},
+  {type:'picture', category:'weather', emoji:'❄️', prompt:"White, soft snow is falling. It's very cold. What's the weather like?", answer:'snowy', options:['snowy','rainy','hot','windy'], explanation:"Soft white snow falling means it's snowy! ❄️"},
+  {type:'picture', category:'weather', emoji:'☁️', prompt:"The sky is full of grey and white clouds. What's the weather like?", answer:'cloudy', options:['cloudy','sunny','stormy','foggy'], explanation:"A sky full of clouds means it's cloudy! ☁️"},
+  {type:'picture', category:'weather', emoji:'💨', prompt:"The air is moving very fast and strong. What's the weather like?", answer:'windy', options:['windy','cold','rainy','hot'], explanation:"Fast, strong moving air means it's windy! 💨"},
+  {type:'picture', category:'weather', emoji:'🌫️', prompt:"You can't see far because the air is thick and grey. What's the weather like?", answer:'foggy', options:['foggy','cloudy','snowy','stormy'], explanation:"Thick grey air you can't see through means it's foggy! 🌫️"},
+  {type:'picture', category:'weather', emoji:'🥵', prompt:"The temperature is very high. You want to drink water. What's the weather like?", answer:'hot', options:['hot','cold','windy','rainy'], explanation:"Very high temperature means it's hot! 🥵"},
+  {type:'picture', category:'weather', emoji:'🥶', prompt:"The temperature is very low. You need a warm coat. What's the weather like?", answer:'cold', options:['cold','hot','sunny','foggy'], explanation:"Very low temperature means it's cold! 🥶"},
+  {type:'picture', category:'weather', emoji:'⛈️', prompt:"There is thunder and lightning in the sky. What's the weather like?", answer:'stormy', options:['stormy','sunny','snowy','cloudy'], explanation:"Thunder and lightning mean it's stormy! ⛈️"},
+  {type:'fillblank', category:'weather', prompt:"Look outside! It's very ___. Let's build a snowman.", answer:'snowy', options:['snowy','sunny','rainy','hot'], explanation:"You build a snowman when it's snowy! ❄️"},
+  {type:'fillblank', category:'weather', prompt:"It's ___ today. Take your umbrella!", answer:'rainy', options:['rainy','sunny','windy','cold'], explanation:"You need an umbrella when it's rainy! 🌧️"},
+  {type:'fillblank', category:'weather', prompt:"I can't see the road. It's very ___ this morning.", answer:'foggy', options:['foggy','cloudy','hot','snowy'], explanation:"Thick air that blocks your view means it's foggy! 🌫️"},
+  {type:'fillblank', category:'weather', prompt:"It's a ___ day. Let's fly a kite!", answer:'windy', options:['windy','rainy','cold','foggy'], explanation:"Kites fly best when it's windy! 💨"},
+  {type:'unscramble', category:'weather', prompt:"Unscramble the letters: TOH", scrambled:'TOH', word:'hot', explanation:"TOH → HOT 🥵"},
+  {type:'unscramble', category:'weather', prompt:"Unscramble the letters: DLOC", scrambled:'DLOC', word:'cold', explanation:"DLOC → COLD 🥶"},
+  {type:'unscramble', category:'weather', prompt:"Unscramble the letters: YWSON", scrambled:'YWSON', word:'snowy', explanation:"YWSON → SNOWY ❄️"},
+  {type:'unscramble', category:'weather', prompt:"Unscramble the letters: YOFGG", scrambled:'YOFGG', word:'foggy', explanation:"YOFGG → FOGGY 🌫️"},
+  {type:'unscramble', category:'weather', prompt:"Unscramble the letters: YTSMRO", scrambled:'YTSMRO', word:'stormy', explanation:"YTSMRO → STORMY ⛈️"}
+];
+
+const foodQuestions = [
+  {type:'picture', category:'food', emoji:'🍞', prompt:"You make toast with this. It's soft and often white or brown. What is it?", answer:'bread', options:['bread','rice','pasta','cheese'], explanation:"You make toast with bread! 🍞"},
+  {type:'picture', category:'food', emoji:'🧀', prompt:"This yellow or white food comes from milk. What is it?", answer:'cheese', options:['cheese','yoghurt','eggs','bread'], explanation:"Food from milk that's yellow or white is cheese! 🧀"},
+  {type:'picture', category:'food', emoji:'🍝', prompt:"Long, thin food from Italy, often served with tomato sauce. What is it?", answer:'pasta', options:['pasta','pizza','rice','bread'], explanation:"Long thin Italian food is pasta! 🍝"},
+  {type:'picture', category:'food', emoji:'🍚', prompt:"Small white grains. People in Asia eat this every day. What is it?", answer:'rice', options:['rice','pasta','bread','chips'], explanation:"Small white grains people eat every day are rice! 🍚"},
+  {type:'picture', category:'food', emoji:'🥚', prompt:"Hens lay these. They can be boiled or fried. What is it?", answer:'eggs', options:['eggs','cheese','nuts','fish'], explanation:"Hens lay eggs! 🥚"},
+  {type:'picture', category:'food', emoji:'🐟', prompt:"This food swims in the sea or in a river. What is it?", answer:'fish', options:['fish','meat','eggs','chips'], explanation:"Food that swims is fish! 🐟"},
+  {type:'picture', category:'food', emoji:'🍖', prompt:"This food comes from animals like cows, pigs, or chickens. What is it?", answer:'meat', options:['meat','fish','cheese','nuts'], explanation:"Food from cows, pigs, or chickens is meat! 🍖"},
+  {type:'picture', category:'food', emoji:'🥪', prompt:"Two pieces of bread with something tasty in the middle. What is it?", answer:'sandwich', options:['sandwich','pizza','cake','chips'], explanation:"Bread with tasty things inside is a sandwich! 🥪"},
+  {type:'picture', category:'food', emoji:'🍕', prompt:"A round Italian food with cheese and tomato on top. What is it?", answer:'pizza', options:['pizza','sandwich','pasta','cake'], explanation:"Round food with cheese and tomato is pizza! 🍕"},
+  {type:'picture', category:'food', emoji:'🍟', prompt:"Thin, fried potato pieces, often eaten with a burger. What is it?", answer:'chips', options:['chips','nuts','sweets','rice'], explanation:"Thin fried potato pieces are chips! 🍟"},
+  {type:'picture', category:'food', emoji:'🥜', prompt:"Small, hard food that grows on trees, like almonds. What is it?", answer:'nuts', options:['nuts','sweets','chips','cake'], explanation:"Small hard food from trees is nuts! 🥜"},
+  {type:'picture', category:'food', emoji:'🥣', prompt:"A thick, creamy, sour milk food, often eaten with fruit. What is it?", answer:'yoghurt', options:['yoghurt','cheese','ice cream','cake'], explanation:"Thick creamy sour milk food is yoghurt! 🥣"},
+  {type:'picture', category:'food', emoji:'🍫', prompt:"A sweet, brown food made from cocoa beans. What is it?", answer:'chocolate', options:['chocolate','sweets','cake','ice cream'], explanation:"Sweet brown food from cocoa beans is chocolate! 🍫"},
+  {type:'picture', category:'food', emoji:'🍬', prompt:"Small, sugary treats that children love to eat. What is it?", answer:'sweets', options:['sweets','chocolate','cake','nuts'], explanation:"Small sugary treats are sweets! 🍬"},
+  {type:'picture', category:'food', emoji:'🍰', prompt:"A sweet food baked in an oven, often for birthdays. What is it?", answer:'cake', options:['cake','sweets','ice cream','chocolate'], explanation:"Sweet baked food for birthdays is cake! 🍰"},
+  {type:'picture', category:'food', emoji:'🍦', prompt:"A cold, sweet food you eat in a cone in summer. What is it?", answer:'ice cream', options:['ice cream','cake','yoghurt','sweets'], explanation:"Cold sweet food in a cone is ice cream! 🍦"},
+  {type:'oddoneout', category:'food', prompt:"Which word does NOT belong?", items:['bread','rice','pasta','sunny'], answer:'sunny', explanation:"Sunny is weather. The others are food."},
+  {type:'oddoneout', category:'food', prompt:"Which word does NOT belong?", items:['hot','cold','rainy','pizza'], answer:'pizza', explanation:"Pizza is food. The others are weather."},
+  {type:'oddoneout', category:'food', prompt:"Which word does NOT belong?", items:['wake up','go to bed','brush my teeth','chips'], answer:'chips', explanation:"Chips is food. The others are daily routines."},
+  {type:'oddoneout', category:'food', prompt:"Which word does NOT belong?", items:['cake','ice cream','sweets','windy'], answer:'windy', explanation:"Windy is weather. The others are food."}
+];
+
+const routineQuestions = [
+  {type:'picture', category:'routine', emoji:'⏰', prompt:"You open your eyes and get up in the morning. What do you do?", answer:'wake up', options:['wake up','go to bed','get dressed','have breakfast'], explanation:"Opening your eyes and getting up is wake up! ⏰"},
+  {type:'picture', category:'routine', emoji:'🍳', prompt:"You eat food in the morning, like eggs and toast. What do you do?", answer:'have breakfast', options:['have breakfast','have lunch','wake up','brush my teeth'], explanation:"Eating in the morning is have breakfast! 🍳"},
+  {type:'picture', category:'routine', emoji:'🚿', prompt:"You wash your body with water. What do you do?", answer:'take a shower', options:['take a shower','brush my teeth','get dressed','exercise'], explanation:"Washing your body with water is take a shower! 🚿"},
+  {type:'picture', category:'routine', emoji:'👕', prompt:"You put on your clothes. What do you do?", answer:'get dressed', options:['get dressed','take a shower','go to school','wake up'], explanation:"Putting on your clothes is get dressed! 👕"},
+  {type:'picture', category:'routine', emoji:'🎒', prompt:"You go to your classroom to learn new things. What do you do?", answer:'go to school', options:['go to school','go to bed','have lunch','play a game'], explanation:"Going to learn new things is go to school! 🎒"},
+  {type:'picture', category:'routine', emoji:'🍱', prompt:"You eat food in the middle of the day. What do you do?", answer:'have lunch', options:['have lunch','have breakfast','go to bed','do my homework'], explanation:"Eating in the middle of the day is have lunch! 🍱"},
+  {type:'picture', category:'routine', emoji:'🎮', prompt:"You have fun with toys, cards, or a computer. What do you do?", answer:'play a game', options:['play a game','exercise','do my homework','go to school'], explanation:"Having fun with toys or games is play a game! 🎮"},
+  {type:'picture', category:'routine', emoji:'🤸', prompt:"You move your body to stay healthy, like running or jumping. What do you do?", answer:'exercise', options:['exercise','play a game','take a shower','wake up'], explanation:"Moving your body to stay healthy is exercise! 🤸"},
+  {type:'picture', category:'routine', emoji:'📝', prompt:"You do your school work at home in the evening. What do you do?", answer:'do my homework', options:['do my homework','play a game','go to school','have lunch'], explanation:"School work at home is do my homework! 📝"},
+  {type:'picture', category:'routine', emoji:'🪥', prompt:"You clean your teeth with a toothbrush. What do you do?", answer:'brush my teeth', options:['brush my teeth','take a shower','wake up','get dressed'], explanation:"Cleaning your teeth is brush my teeth! 🪥"},
+  {type:'picture', category:'routine', emoji:'🛌', prompt:"You go to sleep at night. What do you do?", answer:'go to bed', options:['go to bed','wake up','have lunch','exercise'], explanation:"Going to sleep at night is go to bed! 🛌"},
+  {type:'sentence', category:'routine', prompt:"Put the words in order:", words:['up','I','wake','at 7 o\'clock','.'], sentence:"I wake up at 7 o'clock.", explanation:"I wake up at 7 o'clock. ⏰"},
+  {type:'sentence', category:'routine', prompt:"Put the words in order:", words:['teeth','brush','I','my','.'], sentence:"I brush my teeth.", explanation:"I brush my teeth. 🪥"},
+  {type:'sentence', category:'routine', prompt:"Put the words in order:", words:['dressed','get','I','.'], sentence:"I get dressed.", explanation:"I get dressed. 👕"},
+  {type:'sentence', category:'routine', prompt:"Put the words in order:", words:['school','to','I','go','.'], sentence:"I go to school.", explanation:"I go to school. 🎒"},
+  {type:'sentence', category:'routine', prompt:"Put the words in order:", words:['homework','do','my','I','.'], sentence:"I do my homework.", explanation:"I do my homework. 📝"},
+  {type:'sentence', category:'routine', prompt:"Put the words in order:", words:['bed','to','go','I','.'], sentence:"I go to bed.", explanation:"I go to bed. 🛌"},
+  {type:'order', category:'routine', prompt:"Tap the activities in the order you do them every day:",
+    items:['have breakfast','go to school','wake up','do my homework','get dressed','go to bed','take a shower','have lunch'],
+    correctOrder:['wake up','take a shower','get dressed','have breakfast','go to school','have lunch','do my homework','go to bed'],
+    explanation:"wake up → take a shower → get dressed → have breakfast → go to school → have lunch → do my homework → go to bed"}
+];
+
+const WORLD_DATA = {
+  weather: {label:'Weather Land', icon:'☁️', questions: weatherQuestions, badge:'Weather Explorer', badgeIcon:'🌤️'},
+  food:    {label:'Food Land',    icon:'🍕', questions: foodQuestions,    badge:'Food Master',     badgeIcon:'🍕'},
+  routine: {label:'Daily Routine Land', icon:'🌞', questions: routineQuestions, badge:'Routine Hero', badgeIcon:'🌞'}
+};
+const WORLD_ORDER = ['weather','food','routine'];
+
+/* =========================================================
+   GAME STATE
+   ========================================================= */
+const state = {
+  soundOn:true,
+  unlocked:{weather:true, food:false, routine:false},
+  completed:{weather:false, food:false, routine:false},
+  earnedBadges:[],
+  score:0,
+  lives:3,
+  combo:0,
+  bestCombo:0,
+  correctCount:0,
+  wrongCount:0,
+  currentWorld:null,
+  currentSet:[],
+  qIndex:0,
+  answered:false,
+  // per-question runtime
+  currentAnswerTokens:[], // for unscramble / sentence / order building
+};
+
+/* =========================================================
+   SCREEN NAVIGATION
+   ========================================================= */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* =========================================================
+   START SCREEN LOGIC
+   ========================================================= */
+document.getElementById('btn-start').addEventListener('click', function(){
+  sfxClick();
+  startGame();
+});
+document.getElementById('btn-howto').addEventListener('click', function(){
+  sfxClick();
+  document.getElementById('howto-box').classList.toggle('show');
+});
+document.getElementById('btn-sound').addEventListener('click', function(){
+  state.soundOn = !state.soundOn;
+  this.textContent = state.soundOn ? '🔊 SOUND: ON' : '🔇 SOUND: OFF';
+  if(state.soundOn) sfxClick();
+});
+
+function startGame(){
+  showScreen('screen-map');
+  renderMap();
+}
+
+/* =========================================================
+   MAP SCREEN LOGIC
+   ========================================================= */
+function renderMap(){
+  WORLD_ORDER.forEach(function(w){
+    const card = document.getElementById('card-'+w);
+    const status = document.getElementById('status-'+w);
+    if(state.unlocked[w]){
+      card.classList.remove('locked');
+      status.textContent = state.completed[w] ? '✅' : '🔓';
+    } else {
+      card.classList.add('locked');
+      status.textContent = '🔒';
+    }
+  });
+  const badgeRow = document.getElementById('badge-row');
+  badgeRow.innerHTML = '';
+  state.earnedBadges.forEach(function(b){
+    const chip = document.createElement('div');
+    chip.className = 'badge-chip';
+    chip.textContent = b.icon + ' ' + b.name;
+    badgeRow.appendChild(chip);
+  });
+}
+
+WORLD_ORDER.forEach(function(w){
+  document.getElementById('card-'+w).addEventListener('click', function(){
+    if(!state.unlocked[w]) return;
+    sfxClick();
+    beginWorld(w);
+  });
+});
+
+/* =========================================================
+   GAME FLOW
+   ========================================================= */
+function beginWorld(world){
+  state.currentWorld = world;
+  state.currentSet = shuffle(WORLD_DATA[world].questions);
+  state.qIndex = 0;
+  state.answered = false;
+  showScreen('screen-game');
+  updateHud();
+  showQuestion();
+}
+
+function updateHud(){
+  const total = state.currentSet.length;
+  document.getElementById('hud-progress').textContent = 'Question ' + (state.qIndex+1) + ' / ' + total;
+  document.getElementById('hud-score').textContent = '⭐ ' + state.score;
+  document.getElementById('hud-lives').textContent = '❤️'.repeat(state.lives) + '🖤'.repeat(3-state.lives);
+  document.getElementById('progress-fill').style.width = Math.round(((state.qIndex)/total)*100) + '%';
+}
+
+function showQuestion(){
+  state.answered = false;
+  const q = state.currentSet[state.qIndex];
+  const feedbackBox = document.getElementById('feedback-box');
+  feedbackBox.classList.remove('show','good','bad');
+  document.getElementById('q-actions').innerHTML = '';
+  document.getElementById('qcard').classList.remove('shake');
+  updateHud();
+
+  const typeLabels = {
+    picture:'PICTURE QUIZ', fillblank:'FILL IN THE BLANK', unscramble:'UNSCRAMBLE',
+    oddoneout:'ODD ONE OUT', order:'PUT IN ORDER', sentence:'SENTENCE BUILDER'
+  };
+  document.getElementById('q-type-label').textContent = typeLabels[q.type] || 'QUESTION';
+  document.getElementById('q-prompt').textContent = q.prompt;
+
+  const emojiEl = document.getElementById('q-emoji');
+  if(q.emoji){ emojiEl.textContent = q.emoji; emojiEl.style.display='block'; }
+  else { emojiEl.style.display='none'; }
+
+  const body = document.getElementById('q-body');
+  body.innerHTML = '';
+
+  if(q.type === 'picture' || q.type === 'fillblank'){
+    renderOptionButtons(body, shuffle(q.options), q.answer, function(picked, btn){
+      finishAnswer(picked === q.answer, q, btn, body);
+    });
+  } else if(q.type === 'oddoneout'){
+    renderOptionButtons(body, shuffle(q.items), q.answer, function(picked, btn){
+      finishAnswer(picked === q.answer, q, btn, body);
+    }, true);
+  } else if(q.type === 'unscramble'){
+    renderUnscramble(body, q);
+  } else if(q.type === 'sentence'){
+    renderTokenBuilder(body, q, q.words, q.sentence);
+  } else if(q.type === 'order'){
+    renderOrderBuilder(body, q);
+  }
+}
+
+function renderOptionButtons(container, list, correctAnswer, onPick, isGrid4){
+  const grid = document.createElement('div');
+  grid.className = 'options-grid';
+  list.forEach(function(opt){
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', function(){
+      if(state.answered) return;
+      sfxClick();
+      onPick(opt, btn);
+    });
+    grid.appendChild(btn);
+  });
+  container.appendChild(grid);
+}
+
+function lockOptionButtons(container, correctAnswer, pickedBtn, isCorrect){
+  const buttons = container.querySelectorAll('.opt-btn');
+  buttons.forEach(function(b){
+    b.disabled = true;
+    if(b.textContent === correctAnswer){ b.classList.add('correct'); }
+    else if(b === pickedBtn && !isCorrect){ b.classList.add('wrong'); }
+  });
+}
+
+function renderUnscramble(container, q){
+  state.currentAnswerTokens = [];
+  const letters = shuffle(q.scrambled.split(''));
+  const slot = document.createElement('div');
+  slot.className = 'answer-slot';
+  slot.id = 'answer-slot';
+  container.appendChild(slot);
+
+  const tileRow = document.createElement('div');
+  tileRow.className = 'tile-row';
+  tileRow.id = 'tile-row';
+  letters.forEach(function(letter, idx){
+    const tile = document.createElement('button');
+    tile.className = 'letter-tile';
+    tile.textContent = letter.toUpperCase();
+    tile.dataset.idx = idx;
+    tile.addEventListener('click', function(){
+      if(state.answered || tile.classList.contains('used')) return;
+      sfxClick();
+      tile.classList.add('used');
+      state.currentAnswerTokens.push({letter:letter, tile:tile});
+      renderSlot(slot);
+    });
+    tileRow.appendChild(tile);
+  });
+  container.appendChild(tileRow);
+
+  const btnRow = document.createElement('div');
+  btnRow.className = 'btn-row';
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'btn ghost';
+  resetBtn.textContent = '🔄 Reset';
+  resetBtn.addEventListener('click', function(){
+    if(state.answered) return;
+    sfxClick();
+    state.currentAnswerTokens.forEach(function(t){ t.tile.classList.remove('used'); });
+    state.currentAnswerTokens = [];
+    renderSlot(slot);
+  });
+  const checkBtn = document.createElement('button');
+  checkBtn.className = 'btn mint';
+  checkBtn.textContent = '✅ Check';
+  checkBtn.addEventListener('click', function(){
+    if(state.answered) return;
+    const built = state.currentAnswerTokens.map(function(t){return t.letter;}).join('').toLowerCase();
+    if(built.length === 0) return;
+    sfxClick();
+    finishAnswer(built === q.word, q, null, container, q.word);
+  });
+  btnRow.appendChild(resetBtn);
+  btnRow.appendChild(checkBtn);
+  container.appendChild(btnRow);
+
+  function renderSlot(slotEl){
+    slotEl.innerHTML = '';
+    if(state.currentAnswerTokens.length === 0){
+      slotEl.innerHTML = '<span style="color:#B5A9D6;font-weight:700;">Tap letters below ⬇️</span>';
+      return;
+    }
+    state.currentAnswerTokens.forEach(function(t){
+      const span = document.createElement('span');
+      span.className = 'slot-item';
+      span.textContent = t.letter.toUpperCase();
+      slotEl.appendChild(span);
+    });
+  }
+  renderSlot(slot);
+}
+
+function renderTokenBuilder(container, q, tokens, correctSentence){
+  state.currentAnswerTokens = [];
+  const slot = document.createElement('div');
+  slot.className = 'answer-slot';
+  container.appendChild(slot);
+
+  const tileRow = document.createElement('div');
+  tileRow.className = 'tile-row';
+  const shuffledTokens = shuffle(tokens);
+  shuffledTokens.forEach(function(word, idx){
+    const tile = document.createElement('button');
+    tile.className = 'word-tile';
+    tile.textContent = word;
+    tile.dataset.idx = idx;
+    tile.addEventListener('click', function(){
+      if(state.answered || tile.classList.contains('used')) return;
+      sfxClick();
+      tile.classList.add('used');
+      state.currentAnswerTokens.push({word:word, tile:tile});
+      renderSlot();
+    });
+    tileRow.appendChild(tile);
+  });
+  container.appendChild(tileRow);
+
+  const btnRow = document.createElement('div');
+  btnRow.className = 'btn-row';
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'btn ghost';
+  resetBtn.textContent = '🔄 Reset';
+  resetBtn.addEventListener('click', function(){
+    if(state.answered) return;
+    sfxClick();
+    state.currentAnswerTokens.forEach(function(t){ t.tile.classList.remove('used'); });
+    state.currentAnswerTokens = [];
+    renderSlot();
+  });
+  const checkBtn = document.createElement('button');
+  checkBtn.className = 'btn mint';
+  checkBtn.textContent = '✅ Check';
+  checkBtn.addEventListener('click', function(){
+    if(state.answered) return;
+    if(state.currentAnswerTokens.length === 0) return;
+    sfxClick();
+    const built = buildSentenceText();
+    finishAnswer(built === correctSentence, q, null, container, correctSentence);
+  });
+  btnRow.appendChild(resetBtn);
+  btnRow.appendChild(checkBtn);
+  container.appendChild(btnRow);
+
+  function buildSentenceText(){
+    let str = '';
+    state.currentAnswerTokens.forEach(function(t, i){
+      if(t.word === '.'){ str = str.trim() + '.'; }
+      else { str += (i===0 ? '' : ' ') + t.word; }
+    });
+    // Capitalize first letter
+    str = str.trim();
+    if(str.length>0){ str = str.charAt(0).toUpperCase() + str.slice(1); }
+    return str;
+  }
+  function renderSlot(){
+    slot.innerHTML = '';
+    if(state.currentAnswerTokens.length === 0){
+      slot.innerHTML = '<span style="color:#B5A9D6;font-weight:700;">Tap words below ⬇️</span>';
+      return;
+    }
+    state.currentAnswerTokens.forEach(function(t){
+      const span = document.createElement('span');
+      span.className = 'slot-item';
+      span.textContent = t.word;
+      slot.appendChild(span);
+    });
+  }
+  renderSlot();
+}
+
+function renderOrderBuilder(container, q){
+  state.currentAnswerTokens = [];
+  const slot = document.createElement('div');
+  slot.className = 'answer-slot';
+  container.appendChild(slot);
+
+  const list = document.createElement('div');
+  list.className = 'order-list';
+  const shuffledItems = shuffle(q.items);
+  shuffledItems.forEach(function(item){
+    const row = document.createElement('div');
+    row.className = 'order-item';
+    row.textContent = item;
+    row.addEventListener('click', function(){
+      if(state.answered || row.classList.contains('placed')) return;
+      sfxClick();
+      row.classList.add('placed');
+      state.currentAnswerTokens.push(item);
+      renderSlot();
+      if(state.currentAnswerTokens.length === q.correctOrder.length){
+        const isCorrect = q.correctOrder.every(function(w,i){return w === state.currentAnswerTokens[i];});
+        finishAnswer(isCorrect, q, null, container, q.correctOrder.join(' → '));
+      }
+    });
+    list.appendChild(row);
+  });
+  container.appendChild(list);
+
+  const btnRow = document.createElement('div');
+  btnRow.className = 'btn-row';
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'btn ghost';
+  resetBtn.textContent = '🔄 Reset';
+  resetBtn.addEventListener('click', function(){
+    if(state.answered) return;
+    sfxClick();
+    state.currentAnswerTokens = [];
+    list.querySelectorAll('.order-item').forEach(function(r){ r.classList.remove('placed'); });
+    renderSlot();
+  });
+  btnRow.appendChild(resetBtn);
+  container.appendChild(btnRow);
+
+  function renderSlot(){
+    slot.innerHTML = '';
+    if(state.currentAnswerTokens.length === 0){
+      slot.innerHTML = '<span style="color:#B5A9D6;font-weight:700;">Tap items in order below ⬇️</span>';
+      return;
+    }
+    state.currentAnswerTokens.forEach(function(item, i){
+      const span = document.createElement('span');
+      span.className = 'slot-item';
+      span.textContent = (i+1) + '. ' + item;
+      slot.appendChild(span);
+    });
+  }
+  renderSlot();
+}
+
+/* =========================================================
+   ANSWER HANDLING
+   ========================================================= */
+function finishAnswer(isCorrect, q, pickedBtn, bodyContainer, correctDisplay){
+  if(state.answered) return;
+  state.answered = true;
+
+  if(bodyContainer){
+    const optBtns = bodyContainer.querySelectorAll ? bodyContainer.querySelectorAll('.opt-btn') : null;
+    if(optBtns && optBtns.length){
+      lockOptionButtons(bodyContainer, q.answer, pickedBtn, isCorrect);
+    }
+    const tileButtons = bodyContainer.querySelectorAll ? bodyContainer.querySelectorAll('.letter-tile, .word-tile, .order-item') : null;
+    if(tileButtons && tileButtons.length){
+      tileButtons.forEach(function(b){ b.style.pointerEvents='none'; });
+    }
+    const chkBtns = bodyContainer.querySelectorAll ? bodyContainer.querySelectorAll('button') : null;
+  }
+
+  updateScore(isCorrect);
+  showFeedback(isCorrect, q, correctDisplay);
+
+  if(isCorrect){ sfxCorrect(); } else { sfxWrong(); document.getElementById('qcard').classList.add('shake'); }
+
+  const actions = document.getElementById('q-actions');
+  actions.innerHTML = '';
+  const nextBtn = document.createElement('button');
+  nextBtn.className = 'btn primary';
+  const total = state.currentSet.length;
+  nextBtn.textContent = (state.qIndex+1 >= total) ? 'FINISH LAND ➡️' : 'NEXT ➡️';
+  nextBtn.addEventListener('click', function(){
+    sfxClick();
+    nextQuestion();
+  });
+  actions.appendChild(nextBtn);
+
+  if(!isCorrect){ updateLives(); }
+}
+
+function updateScore(isCorrect){
+  if(isCorrect){
+    state.correctCount++;
+    state.combo++;
+    if(state.combo > state.bestCombo) state.bestCombo = state.combo;
+    let pts = 10;
+    let bonus = 0;
+    if(state.combo >= 3){ bonus = 5; }
+    pts += bonus;
+    state.score += pts;
+    if(state.combo >= 2){
+      const banner = document.getElementById('combo-banner');
+      banner.textContent = '🔥 COMBO x' + state.combo + '! +' + pts;
+      banner.classList.add('show');
+      setTimeout(function(){ banner.classList.remove('show'); }, 1400);
+    }
+  } else {
+    state.wrongCount++;
+    state.combo = 0;
+  }
+  document.getElementById('hud-score').textContent = '⭐ ' + state.score;
+}
+
+function updateLives(){
+  state.lives--;
+  document.getElementById('hud-lives').textContent = '❤️'.repeat(Math.max(state.lives,0)) + '🖤'.repeat(3-Math.max(state.lives,0));
+  if(state.lives <= 0){
+    setTimeout(function(){
+      document.getElementById('overlay-nolives').classList.add('show');
+    }, 700);
+  }
+}
+
+function showFeedback(isCorrect, q, correctDisplay){
+  const box = document.getElementById('feedback-box');
+  const title = document.getElementById('feedback-title');
+  const explain = document.getElementById('feedback-explain');
+  box.classList.remove('good','bad');
+  box.classList.add('show', isCorrect ? 'good' : 'bad');
+  title.textContent = isCorrect ? 'CORRECT! 🎉 Great job!' : 'TRY AGAIN! 😊';
+  let text = q.explanation || '';
+  if(!isCorrect){
+    const answerLabel = correctDisplay || q.answer || (q.correctOrder ? q.correctOrder.join(' → ') : '');
+    text = 'Correct answer: ' + answerLabel + '. ' + text;
+  }
+  explain.textContent = text;
+}
+
+function nextQuestion(){
+  state.qIndex++;
+  if(state.qIndex >= state.currentSet.length){
+    completeWorld();
+  } else {
+    showQuestion();
+  }
+}
+
+/* =========================================================
+   WORLD / GAME COMPLETION
+   ========================================================= */
+function completeWorld(){
+  const world = state.currentWorld;
+  state.completed[world] = true;
+  const data = WORLD_DATA[world];
+  if(!state.earnedBadges.some(function(b){return b.name === data.badge;})){
+    state.earnedBadges.push({name:data.badge, icon:data.badgeIcon});
+  }
+  sfxLevelUp();
+
+  const idx = WORLD_ORDER.indexOf(world);
+  const nextWorld = WORLD_ORDER[idx+1];
+
+  const wcEmoji = document.getElementById('wc-emoji');
+  const wcTitle = document.getElementById('wc-title');
+  const wcText = document.getElementById('wc-text');
+  const continueBtn = document.getElementById('btn-wc-continue');
+
+  if(nextWorld){
+    state.unlocked[nextWorld] = true;
+    wcEmoji.textContent = '🌟';
+    wcTitle.textContent = data.label.toUpperCase() + ' COMPLETE!';
+    wcText.textContent = WORLD_DATA[nextWorld].label + ' Unlocked! 🔓';
+    continueBtn.textContent = 'CONTINUE ➡️';
+    continueBtn.onclick = function(){
+      sfxClick();
+      document.getElementById('overlay-worldcomplete').classList.remove('show');
+      showScreen('screen-map');
+      renderMap();
+    };
+  } else {
+    wcEmoji.textContent = '🏆';
+    wcTitle.textContent = 'ALL LANDS COMPLETE!';
+    wcText.textContent = "You've earned the English Superstar badge! 🏆";
+    if(!state.earnedBadges.some(function(b){return b.name==='English Superstar';})){
+      state.earnedBadges.push({name:'English Superstar', icon:'🏆'});
+    }
+    continueBtn.textContent = 'SEE MY RESULTS ➡️';
+    continueBtn.onclick = function(){
+      sfxClick();
+      document.getElementById('overlay-worldcomplete').classList.remove('show');
+      finishGame();
+    };
+  }
+  document.getElementById('overlay-worldcomplete').classList.add('show');
+}
+
+function finishGame(){
+  sfxGameComplete();
+  const total = state.correctCount + state.wrongCount;
+  const accuracy = total > 0 ? Math.round((state.correctCount/total)*100) : 0;
+
+  document.getElementById('sum-score').textContent = state.score;
+  document.getElementById('sum-accuracy').textContent = accuracy + '%';
+  document.getElementById('sum-correct').textContent = state.correctCount;
+  document.getElementById('sum-wrong').textContent = state.wrongCount;
+  document.getElementById('sum-combo').textContent = state.bestCombo;
+  document.getElementById('sum-badges').textContent = state.earnedBadges.length;
+
+  const starCount = accuracy >= 90 ? 5 : accuracy >= 75 ? 4 : accuracy >= 60 ? 3 : accuracy >= 40 ? 2 : 1;
+  document.getElementById('summary-stars').textContent = '⭐'.repeat(starCount) + '☆'.repeat(5-starCount);
+
+  const rankBanner = document.getElementById('rank-banner');
+  if(accuracy >= 90){ rankBanner.textContent = '🏆 ENGLISH SUPER STAR!'; }
+  else if(accuracy >= 70){ rankBanner.textContent = '🌟 GREAT JOB!'; }
+  else { rankBanner.textContent = '💪 KEEP PRACTICING!'; }
+
+  const badgeRow = document.getElementById('summary-badge-row');
+  badgeRow.innerHTML = '';
+  state.earnedBadges.forEach(function(b){
+    const chip = document.createElement('div');
+    chip.className = 'badge-chip';
+    chip.textContent = b.icon + ' ' + b.name;
+    badgeRow.appendChild(chip);
+  });
+
+  showScreen('screen-summary');
+}
+
+/* =========================================================
+   TRY AGAIN / RESTART / NAVIGATION BUTTONS
+   ========================================================= */
+document.getElementById('btn-tryagain').addEventListener('click', function(){
+  sfxClick();
+  document.getElementById('overlay-nolives').classList.remove('show');
+  state.lives = 3;
+  state.combo = 0;
+  // restart current world's question set from the beginning
+  state.currentSet = shuffle(WORLD_DATA[state.currentWorld].questions);
+  state.qIndex = 0;
+  updateHud();
+  showQuestion();
+});
+
+document.getElementById('btn-play-again').addEventListener('click', function(){
+  sfxClick();
+  resetGame();
+  showScreen('screen-map');
+  renderMap();
+});
+
+document.getElementById('btn-back-map').addEventListener('click', function(){
+  sfxClick();
+  showScreen('screen-map');
+  renderMap();
+});
+
+function resetGame(){
+  state.unlocked = {weather:true, food:false, routine:false};
+  state.completed = {weather:false, food:false, routine:false};
+  state.earnedBadges = [];
+  state.score = 0;
+  state.lives = 3;
+  state.combo = 0;
+  state.bestCombo = 0;
+  state.correctCount = 0;
+  state.wrongCount = 0;
+  state.currentWorld = null;
+  state.currentSet = [];
+  state.qIndex = 0;
+}
+
+})();
+</script>
+</body>
+</html>
